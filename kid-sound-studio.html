@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🎹 Sound Studio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 10px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      font-size: 1.8rem;
+      margin: 10px 0;
+      text-shadow: 0 0 20px #ff6b6b, 0 0 40px #4ecdc4;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 20px #ff6b6b, 0 0 40px #4ecdc4; }
+      to { text-shadow: 0 0 30px #4ecdc4, 0 0 60px #ff6b6b; }
+    }
+
+    /* PIANO SECTION */
+    .piano-container {
+      display: flex;
+      justify-content: center;
+      margin: 15px 0;
+      perspective: 500px;
+    }
+
+    .piano {
+      display: flex;
+      gap: 3px;
+      padding: 15px;
+      background: linear-gradient(180deg, #2d2d2d 0%, #1a1a1a 100%);
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.1);
+    }
+
+    .key {
+      width: 45px;
+      height: 140px;
+      background: linear-gradient(180deg, #fff 0%, #e8e8e8 100%);
+      border-radius: 0 0 8px 8px;
+      cursor: pointer;
+      transition: all 0.08s;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.3), inset 0 -5px 10px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .key:active, .key.active {
+      height: 135px;
+      background: linear-gradient(180deg, #4ecdc4 0%, #44a08d 100%);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .key.black {
+      width: 30px;
+      height: 90px;
+      background: linear-gradient(180deg, #333 0%, #111 100%);
+      margin: 0 -15px;
+      z-index: 2;
+    }
+
+    .key.black:active, .key.black.active {
+      height: 85px;
+      background: linear-gradient(180deg, #ff6b6b 0%, #c0392b 100%);
+    }
+
+    /* BEAT PADS */
+    .beat-section {
+      margin: 20px 0;
+    }
+
+    .beat-section h2 {
+      color: #fff;
+      text-align: center;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .beat-pads {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .beat-pad {
+      aspect-ratio: 1;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .beat-pad::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.3) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.1s;
+    }
+
+    .beat-pad:active::after, .beat-pad.active::after {
+      opacity: 1;
+    }
+
+    .beat-pad:active, .beat-pad.active {
+      transform: scale(0.95);
+      filter: brightness(1.3);
+    }
+
+    .beat-pad.kick { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+    .beat-pad.snare { background: linear-gradient(135deg, #f39c12, #d68910); }
+    .beat-pad.hihat { background: linear-gradient(135deg, #3498db, #2980b9); }
+    .beat-pad.clap { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+    .beat-pad.tom { background: linear-gradient(135deg, #1abc9c, #16a085); }
+    .beat-pad.cymbal { background: linear-gradient(135deg, #e91e63, #c2185b); }
+    .beat-pad.fx1 { background: linear-gradient(135deg, #00bcd4, #0097a7); }
+    .beat-pad.fx2 { background: linear-gradient(135deg, #ff5722, #e64a19); }
+
+    /* MIC SECTION */
+    .mic-section {
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .mic-section h2 {
+      color: #fff;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .mic-controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .mic-btn {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 2rem;
+      transition: all 0.2s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .mic-btn.record {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+
+    .mic-btn.record.recording {
+      animation: pulse 0.5s ease-in-out infinite;
+      background: linear-gradient(135deg, #ff0000, #cc0000);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .mic-btn.play {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+    }
+
+    .mic-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mic-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* RECORDED CLIPS */
+    .clips-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .clip-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      transition: all 0.1s;
+    }
+
+    .clip-btn:active {
+      transform: scale(0.95);
+      filter: brightness(1.2);
+    }
+
+    /* LOOP CONTROLS */
+    .loop-section {
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .loop-section h2 {
+      color: #fff;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .loop-controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .loop-btn {
+      padding: 15px 30px;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      font-weight: bold;
+      transition: all 0.2s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .loop-btn.start {
+      background: linear-gradient(135deg, #00b894, #00cec9);
+      color: #fff;
+    }
+
+    .loop-btn.stop {
+      background: linear-gradient(135deg, #d63031, #e17055);
+      color: #fff;
+    }
+
+    .loop-btn:active {
+      transform: scale(0.95);
+    }
+
+    .loop-btn.active {
+      animation: loopPulse 0.5s ease-in-out infinite;
+    }
+
+    @keyframes loopPulse {
+      0%, 100% { box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+      50% { box-shadow: 0 5px 40px rgba(0,206,201,0.6); }
+    }
+
+    /* VISUAL FEEDBACK CANVAS */
+    #visualizer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* TEMPO SLIDER */
+    .tempo-section {
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .tempo-section label {
+      color: #fff;
+      font-size: 1rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .tempo-slider {
+      width: 80%;
+      max-width: 300px;
+      height: 20px;
+      -webkit-appearance: none;
+      background: linear-gradient(90deg, #4ecdc4, #ff6b6b);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .tempo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 30px;
+      height: 30px;
+      background: #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    /* STATUS */
+    .status {
+      text-align: center;
+      color: #4ecdc4;
+      font-size: 0.9rem;
+      margin: 10px 0;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="visualizer"></canvas>
+  
+  <h1>🎹 Sound Studio 🎤</h1>
+  
+  <div class="status" id="status">Tap the keys to play!</div>
+
+  <!-- PIANO -->
+  <div class="piano-container">
+    <div class="piano" id="piano">
+      <div class="key" data-note="C4"></div>
+      <div class="key black" data-note="C#4"></div>
+      <div class="key" data-note="D4"></div>
+      <div class="key black" data-note="D#4"></div>
+      <div class="key" data-note="E4"></div>
+      <div class="key" data-note="F4"></div>
+      <div class="key black" data-note="F#4"></div>
+      <div class="key" data-note="G4"></div>
+      <div class="key black" data-note="G#4"></div>
+      <div class="key" data-note="A4"></div>
+      <div class="key black" data-note="A#4"></div>
+      <div class="key" data-note="B4"></div>
+    </div>
+  </div>
+
+  <!-- BEAT PADS -->
+  <div class="beat-section">
+    <h2>🥁 Beat Pads</h2>
+    <div class="beat-pads" id="beatPads">
+      <button class="beat-pad kick" data-sound="kick">💥</button>
+      <button class="beat-pad snare" data-sound="snare">🔥</button>
+      <button class="beat-pad hihat" data-sound="hihat">✨</button>
+      <button class="beat-pad clap" data-sound="clap">👏</button>
+      <button class="beat-pad tom" data-sound="tom">🌀</button>
+      <button class="beat-pad cymbal" data-sound="cymbal">💫</button>
+      <button class="beat-pad fx1" data-sound="fx1">🎵</button>
+      <button class="beat-pad fx2" data-sound="fx2">🚀</button>
+    </div>
+  </div>
+
+  <!-- MIC RECORDING -->
+  <div class="mic-section">
+    <h2>🎤 Record Your Voice</h2>
+    <div class="mic-controls">
+      <button class="mic-btn record" id="recordBtn">🎙️</button>
+      <button class="mic-btn play" id="playLastBtn" disabled>▶️</button>
+    </div>
+    <div class="clips-container" id="clipsContainer"></div>
+  </div>
+
+  <!-- LOOP -->
+  <div class="loop-section">
+    <h2>🔄 Beat Loop</h2>
+    <div class="tempo-section">
+      <label>Speed: <span id="bpmDisplay">120</span> BPM</label>
+      <input type="range" class="tempo-slider" id="tempoSlider" min="60" max="180" value="120">
+    </div>
+    <div class="loop-controls">
+      <button class="loop-btn start" id="loopStartBtn">🎵 Start Loop</button>
+      <button class="loop-btn stop" id="loopStopBtn">⏹️ Stop</button>
+    </div>
+  </div>
+
+  <script>
+    // Audio Context
+    let audioCtx = null;
+    
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Note frequencies
+    const noteFrequencies = {
+      'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'D#4': 311.13,
+      'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00,
+      'G#4': 415.30, 'A4': 440.00, 'A#4': 466.16, 'B4': 493.88
+    };
+
+    // Play a synth note
+    function playNote(frequency, duration = 0.3) {
+      initAudio();
+      
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      osc.type = 'sine';
+      osc.frequency.value = frequency;
+      
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+      
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+      
+      triggerVisual(frequency);
+    }
+
+    // Drum sounds using synthesis
+    function playDrum(type) {
+      initAudio();
+      
+      const now = audioCtx.currentTime;
+      
+      switch(type) {
+        case 'kick':
+          const kickOsc = audioCtx.createOscillator();
+          const kickGain = audioCtx.createGain();
+          kickOsc.type = 'sine';
+          kickOsc.frequency.setValueAtTime(150, now);
+          kickOsc.frequency.exponentialRampToValueAtTime(40, now + 0.1);
+          kickGain.gain.setValueAtTime(1, now);
+          kickGain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          kickOsc.connect(kickGain);
+          kickGain.connect(audioCtx.destination);
+          kickOsc.start(now);
+          kickOsc.stop(now + 0.3);
+          triggerVisual(150, '#e74c3c');
+          break;
+          
+        case 'snare':
+          const snareOsc = audioCtx.createOscillator();
+          const snareNoise = createNoise(0.1);
+          const snareGain = audioCtx.createGain();
+          snareOsc.type = 'triangle';
+          snareOsc.frequency.value = 200;
+          snareGain.gain.setValueAtTime(0.7, now);
+          snareGain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+          snareOsc.connect(snareGain);
+          snareGain.connect(audioCtx.destination);
+          snareOsc.start(now);
+          snareOsc.stop(now + 0.15);
+          triggerVisual(200, '#f39c12');
+          break;
+          
+        case 'hihat':
+          const hihatNoise = createNoise(0.05);
+          triggerVisual(800, '#3498db');
+          break;
+          
+        case 'clap':
+          for (let i = 0; i < 3; i++) {
+            setTimeout(() => createNoise(0.03), i * 20);
+          }
+          triggerVisual(400, '#9b59b6');
+          break;
+          
+        case 'tom':
+          const tomOsc = audioCtx.createOscillator();
+          const tomGain = audioCtx.createGain();
+          tomOsc.type = 'sine';
+          tomOsc.frequency.setValueAtTime(100, now);
+          tomOsc.frequency.exponentialRampToValueAtTime(50, now + 0.2);
+          tomGain.gain.setValueAtTime(0.8, now);
+          tomGain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          tomOsc.connect(tomGain);
+          tomGain.connect(audioCtx.destination);
+          tomOsc.start(now);
+          tomOsc.stop(now + 0.25);
+          triggerVisual(100, '#1abc9c');
+          break;
+          
+        case 'cymbal':
+          createNoise(0.3);
+          triggerVisual(1000, '#e91e63');
+          break;
+          
+        case 'fx1':
+          const fx1Osc = audioCtx.createOscillator();
+          const fx1Gain = audioCtx.createGain();
+          fx1Osc.type = 'square';
+          fx1Osc.frequency.setValueAtTime(800, now);
+          fx1Osc.frequency.exponentialRampToValueAtTime(200, now + 0.2);
+          fx1Gain.gain.setValueAtTime(0.3, now);
+          fx1Gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          fx1Osc.connect(fx1Gain);
+          fx1Gain.connect(audioCtx.destination);
+          fx1Osc.start(now);
+          fx1Osc.stop(now + 0.2);
+          triggerVisual(600, '#00bcd4');
+          break;
+          
+        case 'fx2':
+          const fx2Osc = audioCtx.createOscillator();
+          const fx2Gain = audioCtx.createGain();
+          fx2Osc.type = 'sawtooth';
+          fx2Osc.frequency.setValueAtTime(200, now);
+          fx2Osc.frequency.exponentialRampToValueAtTime(800, now + 0.15);
+          fx2Gain.gain.setValueAtTime(0.3, now);
+          fx2Gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+          fx2Osc.connect(fx2Gain);
+          fx2Gain.connect(audioCtx.destination);
+          fx2Osc.start(now);
+          fx2Osc.stop(now + 0.15);
+          triggerVisual(500, '#ff5722');
+          break;
+      }
+    }
+
+    // Create noise for percussion
+    function createNoise(duration) {
+      initAudio();
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      
+      const noise = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      
+      noise.buffer = buffer;
+      filter.type = 'highpass';
+      filter.frequency.value = 5000;
+      
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+      
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      noise.start();
+    }
+
+    // Visualizer
+    const canvas = document.getElementById('visualizer');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function triggerVisual(frequency, color = '#4ecdc4') {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height;
+      
+      for (let i = 0; i < 10; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 10,
+          vy: (Math.random() - 0.5) * 10,
+          size: Math.random() * 20 + 10,
+          color: color,
+          life: 1
+        });
+      }
+    }
+
+    function animateVisuals() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      particles = particles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.02;
+        p.size *= 0.98;
+        
+        if (p.life > 0) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color + Math.floor(p.life * 99).toString(16).padStart(2, '0');
+          ctx.fill();
+          return true;
+        }
+        return false;
+      });
+      
+      requestAnimationFrame(animateVisuals);
+    }
+    animateVisuals();
+
+    // Piano event handlers
+    const piano = document.getElementById('piano');
+    const keys = piano.querySelectorAll('.key');
+
+    function handleKeyPress(e) {
+      e.preventDefault();
+      const key = e.target;
+      if (!key.classList.contains('key')) return;
+      
+      const note = key.dataset.note;
+      const freq = noteFrequencies[note];
+      
+      key.classList.add('active');
+      playNote(freq);
+      
+      setTimeout(() => key.classList.remove('active'), 150);
+    }
+
+    keys.forEach(key => {
+      key.addEventListener('touchstart', handleKeyPress, { passive: false });
+      key.addEventListener('mousedown', handleKeyPress);
+    });
+
+    // Beat pad handlers
+    const beatPads = document.querySelectorAll('.beat-pad');
+    
+    beatPads.forEach(pad => {
+      const handler = (e) => {
+        e.preventDefault();
+        pad.classList.add('active');
+        playDrum(pad.dataset.sound);
+        setTimeout(() => pad.classList.remove('active'), 100);
+      };
+      
+      pad.addEventListener('touchstart', handler, { passive: false });
+      pad.addEventListener('mousedown', handler);
+    });
+
+    // Recording functionality
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordings = [];
+    let isRecording = false;
+    
+    const recordBtn = document.getElementById('recordBtn');
+    const playLastBtn = document.getElementById('playLastBtn');
+    const clipsContainer = document.getElementById('clipsContainer');
+    const status = document.getElementById('status');
+
+    recordBtn.addEventListener('click', async () => {
+      initAudio();
+      
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+          
+          mediaRecorder.ondataavailable = (e) => {
+            audioChunks.push(e.data);
+          };
+          
+          mediaRecorder.onstop = () => {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+            const audioUrl = URL.createObjectURL(audioBlob);
+            recordings.push(audioUrl);
+            
+            playLastBtn.disabled = false;
+            status.textContent = `Recorded clip ${recordings.length}!`;
+            
+            // Add clip button
+            const clipBtn = document.createElement('button');
+            clipBtn.className = 'clip-btn';
+            clipBtn.textContent = recordings.length;
+            clipBtn.onclick = () => {
+              const audio = new Audio(audioUrl);
+              audio.play();
+              triggerVisual(300, '#667eea');
+            };
+            clipsContainer.appendChild(clipBtn);
+            
+            stream.getTracks().forEach(track => track.stop());
+          };
+          
+          mediaRecorder.start();
+          isRecording = true;
+          recordBtn.classList.add('recording');
+          status.textContent = '🔴 Recording... tap again to stop';
+          
+        } catch (err) {
+          status.textContent = 'Mic access needed! Tap to allow.';
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        recordBtn.classList.remove('recording');
+      }
+    });
+
+    playLastBtn.addEventListener('click', () => {
+      if (recordings.length > 0) {
+        const audio = new Audio(recordings[recordings.length - 1]);
+        audio.play();
+        triggerVisual(300, '#2ecc71');
+      }
+    });
+
+    // Loop functionality
+    let loopInterval = null;
+    let bpm = 120;
+    let loopPattern = ['kick', null, 'hihat', null, 'snare', null, 'hihat', null];
+    let loopIndex = 0;
+
+    const loopStartBtn = document.getElementById('loopStartBtn');
+    const loopStopBtn = document.getElementById('loopStopBtn');
+    const tempoSlider = document.getElementById('tempoSlider');
+    const bpmDisplay = document.getElementById('bpmDisplay');
+
+    tempoSlider.addEventListener('input', (e) => {
+      bpm = parseInt(e.target.value);
+      bpmDisplay.textContent = bpm;
+      
+      if (loopInterval) {
+        clearInterval(loopInterval);
+        startLoop();
+      }
+    });
+
+    function startLoop() {
+      const interval = (60 / bpm) * 1000 / 2; // 8th notes
+      
+      loopInterval = setInterval(() => {
+        const sound = loopPattern[loopIndex];
+        if (sound) {
+          playDrum(sound);
+          
+          // Highlight the corresponding pad
+          const pad = document.querySelector(`[data-sound="${sound}"]`);
+          if (pad) {
+            pad.classList.add('active');
+            setTimeout(() => pad.classList.remove('active'), 100);
+          }
+        }
+        loopIndex = (loopIndex + 1) % loopPattern.length;
+      }, interval);
+    }
+
+    loopStartBtn.addEventListener('click', () => {
+      initAudio();
+      if (!loopInterval) {
+        loopIndex = 0;
+        startLoop();
+        loopStartBtn.classList.add('active');
+        status.textContent = '🎵 Loop playing!';
+      }
+    });
+
+    loopStopBtn.addEventListener('click', () => {
+      if (loopInterval) {
+        clearInterval(loopInterval);
+        loopInterval = null;
+        loopStartBtn.classList.remove('active');
+        status.textContent = 'Loop stopped';
+      }
+    });
+
+    // Prevent default touch behaviors
+    document.body.addEventListener('touchmove', (e) => {
+      if (e.target.closest('.piano, .beat-pads')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  </script>
+</body>
+</html>
